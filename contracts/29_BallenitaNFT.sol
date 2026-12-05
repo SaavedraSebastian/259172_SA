@@ -17,17 +17,54 @@ contract BallenitaNFT is ERC721, Ownable {
 
     mapping(uint256 => Poster) private posters;
 
+
     constructor() ERC721("Galeria de Ballenita FC", "BART") Ownable(msg.sender) {
 
     }
 
-    function mint(address _to, string memory _nombre, uint256 _level, uint256 _rareza) public onlyOwner {
-        uint256 tokenId = _nextTokenId ++;
+    function agregarPoster(address _to, string memory _nombre, uint256 _level, uint256 _rareza) public onlyOwner {
+        uint256 tokenId = ++_nextTokenId;
 
         posters[tokenId] = Poster(tokenId, _nombre, _level, _rareza);
 
-        _safeMint(_to, tokenId);
+        _safeMint(_to, tokenId);        
     }
 
+    function verPoster(uint256 _tokenId) public view returns (uint256 id, string memory nombre, uint256 level, uint256 rareza) {
+        
+        require(_ownerOf(_tokenId) != address(0), "El NFT no existe");
+        
+        Poster memory poster = posters[_tokenId];
+
+        return(poster.id, poster.nombre, poster.level, poster.rareza);
+    }
+
+    function verPosterDe(address propietario) public view returns (Poster[] memory) {
+        uint256 cantidad = balanceOf(propietario);
+
+        Poster[] memory resultado = new Poster[](cantidad);
+
+        uint256 contador = 0;
+
+        for(uint256 i = 1; i <= _nextTokenId; i++) {
+            if(_ownerOf(i) == propietario) {
+                resultado[contador] = posters[i];
+                contador++;
+            }
+        }
+
+        return resultado;
+
+    }
+
+    function cambiarRareza(uint256 _id, uint256 _rareza) public onlyOwner {
+        //validacion de que el token existe
+        require(_ownerOf(_id) != address(0), "El NFT no existe");
+
+        //validacion para que la rareza sea > 0
+        require(_rareza > 0, "Rareza no validad");
+        posters[_id].rareza = _rareza;
+
+    }
 
 }
