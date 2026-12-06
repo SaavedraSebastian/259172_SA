@@ -8,8 +8,12 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 contract BallenitaFCToken is ERC20, Ownable {
 
-    uint256 public precioToken = 0.001 ether; //7 dolares
+    uint256 public precioToken = 0.001 ether;
 
+    mapping(address => uint256) public donadores;
+
+    event CompraTokens(address indexed invocador, uint256 bft, uint256 ethEnviado);
+    
     constructor() ERC20("Ballenita Fan Token", "BFT") Ownable(msg.sender) {           
         _mint(owner(), 1000 * 10 ** decimals()); //forma correcta
     }
@@ -37,11 +41,16 @@ contract BallenitaFCToken is ERC20, Ownable {
     function comprarTokens() public payable {
         require(msg.value >= precioToken, "La cantidad enviada es insuficiente"); //Por ejemplo: 0.00000000001
         uint256 cantidadBFT = msg.value / precioToken;
+
+        donadores[msg.sender] += msg.value;
+        emit CompraTokens(msg.sender, cantidadBFT, msg.value);
+
         _mint(msg.sender, cantidadBFT * 10 ** decimals());
     }
 
     function retirar() public onlyOwner {
         payable(owner()).transfer(address(this).balance);
     }
+    
         
 }
