@@ -6,7 +6,6 @@ interface IItemsArena {
     function ownerOf(uint256 tokenId) external view returns (address);
     function obtenerAtributos(uint256 _tokenId) external view returns (uint256 tipoId, string memory nombre, uint256 nivel, uint256 rareza);
 }
-
 contract Arena {
 
     IItemsArena public items;
